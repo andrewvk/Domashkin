@@ -1,1 +1,3 @@
-*.log
+domashkin/
+__pycache__/
+*.pyc
