@@ -43,8 +43,12 @@ irm https://raw.githubusercontent.com/andrewvk/Domashkin/main/install-domashkin.
 homework-skill/        # скилл: методики по предметам (subjects/)
   SKILL.md             # главный промпт-инструкция
 textbooks/             # учебники (история, 6 класс + аудио)
-install.ps1            # установка
+skill-dev/             # dev-материалы: идеи, чек-лист, журнал, скрипт конвертации учебника
+install.ps1            # установка из распакованного ZIP
+install-domashkin.ps1  # установка одной командой (скачает всё сам)
 ```
+
+Установочные скрипты копируют на целевой компьютер только `homework-skill/` и `textbooks/` — dev-часть не разворачивается.
 
 ## Добавить свой учебник
 
