@@ -3,15 +3,17 @@
 
 $ErrorActionPreference = "Stop"
 
-# Проверка ExecutionPolicy
-$policy = Get-ExecutionPolicy
-if ($policy -eq 'Restricted' -or $policy -eq 'AllSigned') {
-    Write-Host "ExecutionPolicy = $policy : скрипты запрещены." -ForegroundColor Yellow
-    Write-Host "Разрешите локальные скрипты командой:"
-    Write-Host "  Set-ExecutionPolicy -Scope CurrentUser RemoteSigned" -ForegroundColor Cyan
-    Write-Host "или запустите установку так:"
-    Write-Host "  powershell -ExecutionPolicy Bypass -File install.ps1" -ForegroundColor Cyan
-    exit 1
+# Проверка ExecutionPolicy (кроме случая запуска из установщика)
+if (-not $env:DOMASHKIN_SKIP_POLICY) {
+    $policy = Get-ExecutionPolicy
+    if ($policy -eq 'Restricted' -or $policy -eq 'AllSigned') {
+        Write-Host "ExecutionPolicy = $policy : скрипты запрещены." -ForegroundColor Yellow
+        Write-Host "Разрешите локальные скрипты командой:"
+        Write-Host "  Set-ExecutionPolicy -Scope CurrentUser RemoteSigned" -ForegroundColor Cyan
+        Write-Host "или запустите установку так:"
+        Write-Host "  powershell -ExecutionPolicy Bypass -File install.ps1" -ForegroundColor Cyan
+        exit 1
+    }
 }
 
 $src = $PSScriptRoot
@@ -29,3 +31,4 @@ Copy-Item -Path "$src\textbooks" -Destination $dest -Recurse -Force
 
 Write-Host "Готово! Скилл установлен в: $dest"
 Write-Host "Перезапусти opencode и спроси: 'помоги с домашкой по математике'"
+exit 0
