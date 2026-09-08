@@ -79,8 +79,8 @@ def extract_images(doc, pstart, pend, outdir):
             if b["type"] != 1 or not b.get("image"):
                 continue
             ibox = pymupdf.Rect(b["bbox"])
-            if ibox.width < 100 or ibox.height < 120:
-                continue
+            if ibox.width < 70 or ibox.height < 100:
+                continue  # декоративные полосы и иконки
             k = hashlib.md5(b["image"]).hexdigest()
             if k in seen_bytes:
                 continue
@@ -272,15 +272,20 @@ def main():
     prs.slide_height = Inches(7.5)
     blank = prs.slide_layouts[6]
 
+    used = set()
     for i, (head, body, blts, (pg0, pg1)) in enumerate(slides):
-        # до трёх самых больших картинок со страниц этого пункта
-        cand = [c for c in imgs if pg0 <= c[2] <= pg1 and not c[0].endswith(".used")]
-        cand.sort(key=lambda c: -c[3])
+        # до трёх самых больших картинок со страниц этого пункта (или соседних)
         images = []
         if i > 0:
-            for c in cand[:3]:
-                os.replace(c[0], c[0] + ".used")
-                images.append((c[0] + ".used", c[1]))
+            for pad in (0, 1, 99):  # свои страницы -> ±1 -> любые свободные
+                cand = [(j, c) for j, c in enumerate(imgs)
+                        if j not in used and pg0 - pad <= c[2] <= pg1 + pad]
+                if cand:
+                    cand.sort(key=lambda jc: -jc[1][3])
+                    for j, c in cand[:3]:
+                        used.add(j)
+                        images.append((c[0], c[1]))
+                    break
         slide = build_slide(prs, blank, head, blts, images)
 
         if len(body) > 80:
