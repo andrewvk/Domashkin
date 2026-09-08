@@ -1,7 +1,19 @@
-# Установка Domashkin без git: скачивает ZIP с GitHub и ставит скилл
+﻿# Установка Domashkin без git: скачивает ZIP с GitHub и ставит скилл
 # Запуск: irm https://raw.githubusercontent.com/andrewvk/Domashkin/main/install-domashkin.ps1 | iex
 
 $ErrorActionPreference = "Stop"
+
+# При запуске через iex ExecutionPolicy уже обойдена, но при запуске файлом нужна проверка
+$policy = Get-ExecutionPolicy
+if ($policy -eq 'Restricted' -or $policy -eq 'AllSigned') {
+    Write-Host "ExecutionPolicy = $policy : скрипты запрещены." -ForegroundColor Yellow
+    Write-Host "Разрешите локальные скрипты командой:"
+    Write-Host "  Set-ExecutionPolicy -Scope CurrentUser RemoteSigned" -ForegroundColor Cyan
+    Write-Host "или запустите установку так:"
+    Write-Host "  powershell -ExecutionPolicy Bypass -File install-domashkin.ps1" -ForegroundColor Cyan
+    exit 1
+}
+
 $repoZip = "https://github.com/andrewvk/Domashkin/archive/refs/heads/main.zip"
 
 $tmp = Join-Path $env:TEMP "domashkin-install"
