@@ -1,4 +1,4 @@
-﻿# Domashkin installer (no git): downloads ZIP from GitHub and installs the skill
+# Domashkin installer (no git): downloads ZIP from GitHub and installs the skill
 # Run: irm https://raw.githubusercontent.com/andrewvk/Domashkin/main/install-domashkin.ps1 | iex
 # NOTE: keep this file ASCII-only (no BOM): it is consumed via irm|iex where a BOM breaks parsing
 
