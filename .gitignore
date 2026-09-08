@@ -1,3 +1,5 @@
 domashkin/
 __pycache__/
 *.pyc
+*.key
+.env
