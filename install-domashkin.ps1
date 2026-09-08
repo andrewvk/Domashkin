@@ -1,15 +1,15 @@
-﻿# Установка Domashkin без git: скачивает ZIP с GitHub и ставит скилл
-# Запуск: irm https://raw.githubusercontent.com/andrewvk/Domashkin/main/install-domashkin.ps1 | iex
+﻿# Domashkin installer (no git): downloads ZIP from GitHub and installs the skill
+# Run: irm https://raw.githubusercontent.com/andrewvk/Domashkin/main/install-domashkin.ps1 | iex
+# NOTE: keep this file ASCII-only (no BOM): it is consumed via irm|iex where a BOM breaks parsing
 
 $ErrorActionPreference = "Stop"
 
-# При запуске через iex ExecutionPolicy уже обойдена, но при запуске файлом нужна проверка
 $policy = Get-ExecutionPolicy
 if ($policy -eq 'Restricted' -or $policy -eq 'AllSigned') {
-    Write-Host "ExecutionPolicy = $policy : скрипты запрещены." -ForegroundColor Yellow
-    Write-Host "Разрешите локальные скрипты командой:"
+    Write-Host "ExecutionPolicy = $policy : scripts are blocked." -ForegroundColor Yellow
+    Write-Host "Allow local scripts:"
     Write-Host "  Set-ExecutionPolicy -Scope CurrentUser RemoteSigned" -ForegroundColor Cyan
-    Write-Host "или запустите установку так:"
+    Write-Host "or run:"
     Write-Host "  powershell -ExecutionPolicy Bypass -File install-domashkin.ps1" -ForegroundColor Cyan
     exit 1
 }
@@ -20,12 +20,12 @@ $tmp = Join-Path $env:TEMP "domashkin-install"
 Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $tmp | Out-Null
 
-Write-Host "Скачиваю Domashkin..."
+Write-Host "Downloading Domashkin..."
 $zip = Join-Path $tmp "domashkin.zip"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Invoke-WebRequest $repoZip -OutFile $zip
 
-Write-Host "Распаковываю..."
+Write-Host "Extracting..."
 Expand-Archive $zip -DestinationPath $tmp
 
 $src = (Get-ChildItem $tmp -Directory | Where-Object { $_.Name -like "domashkin-*" } | Select-Object -First 1).FullName
